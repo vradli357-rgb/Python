@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PyLearn — Учи Python</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://skulpt.org/js/skulpt.min.js"></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+/* ── THEMES ── */
+:root {
+  --bg: #0a0a0f;
+  --card: #111118;
+  --border: #1e1e2e;
+  --accent: #7fff6e;
+  --accent2: #ff6b6b;
+  --accent3: #6eb5ff;
+  --accent4: #ffb347;
+  --text: #e8e8f0;
+  --muted: #555570;
+  --code-bg: #0d0d15;
+  --grid-color: rgba(127,255,110,0.03);
+  --cm-theme: dracula;
+}
+[data-theme="light"] {
+  --bg: #f4f4f8;
+  --card: #ffffff;
+  --border: #dde0ea;
+  --accent: #2a9d3f;
+  --accent2: #e05252;
+  --accent3: #2a6ecc;
+  --accent4: #c97a10;
+  --text: #1a1a2e;
+  --muted: #8888a0;
+  --code-bg: #f0f0f5;
+  --grid-color: rgba(42,157,63,0.05);
+}
+[data-theme="soft"] {
+  --bg: #1a1a2e;
+  --card: #16213e;
+  --border: #2a2a4a;
+  --accent: #a0d8ef;
+  --accent2: #f9a8d4;
+  --accent3: #c3aef0;
+  --accent4: #fde68a;
+  --text: #d8d8f0;
+  --muted: #5a5a80;
+  --code-bg: #0f0f20;
+  --grid-color: rgba(160,216,239,0.03);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events:none; z-index:0;
+  transition: background-image 0.3s;
+}
+
+/* ── HEADER ── */
+.header {
+  position:relative; z-index:10;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background: var(--bg);
+  transition: background 0.3s, border-color 0.3s;
+}
+.logo {
+  font-family:'Unbounded',sans-serif; font-size:20px; font-weight:900;
+  color:var(--accent); letter-spacing:-1px;
+}
+.logo span { color:var(--text); }
+
+.progress-bar-wrap {
+  flex:1; min-width:100px; height:4px;
+  background:var(--border); border-radius:2px; overflow:hidden;
+}
+.progress-bar-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent3));
+  border-radius:2px; transition:width 0.6s ease; width:0%;
+}
+.progress-label { font-size:11px; color:var(--muted); white-space:nowrap; }
+
+.xp-total {
+  display:flex; align-items:center; gap:5px;
+  font-family:'Unbounded',sans-serif; font-size:11px; color:var(--accent);
+  background:rgba(127,255,110,0.08); border:1px solid rgba(127,255,110,0.2);
+  padding:3px 10px; border-radius:20px;
+}
+
+.theme-row { display:flex; gap:4px; }
+.theme-btn {
+  width:22px; height:22px; border-radius:50%; border:2px solid var(--border);
+  cursor:pointer; transition:border-color 0.2s; position:relative;
+}
+.theme-btn:hover { border-color:var(--accent); }
+.theme-btn.active { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent3); }
+.theme-dark  { background:#111118; }
+.theme-light { background:#f4f4f8; }
+.theme-soft  { background:#16213e; }
+
+.icon-btn {
+  background:transparent; border:1px solid var(--border); color:var(--muted);
+  font-size:14px; padding:3px 8px; border-radius:6px; cursor:pointer;
+  transition:all 0.2s; line-height:1;
+}
+.icon-btn:hover { border-color:var(--accent); color:var(--accent); }
+.icon-btn.active { border-color:var(--accent); color:var(--accent); background:rgba(127,255,110,0.08); }
+
+/* ── NAV ── */
+.lesson-nav {
+  position:relative; z-index:9;
+  display:flex; gap:4px; padding:10px 24px;
+  overflow-x:auto; border-bottom:1px solid var(--border);
+  scrollbar-width:none; background:var(--bg);
+  transition:background 0.3s;
+}
+.lesson-nav::-webkit-scrollbar { display:none; }
+.nav-btn {
+  flex-shrink:0; padding:5px 12px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--muted); font-family:'Space Mono',monospace; font-size:11px;
+  cursor:pointer; border-radius:4px; transition:all 0.2s;
+}
+.nav-btn:hover { border-color:var(--accent); color:var(--accent); }
+.nav-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+.nav-btn.done { border-color:var(--accent); color:var(--accent); }
+.nav-btn.done::after { content:' ✓'; }
+
+/* ── MAIN GRID ── */
+.main {
+  position:relative; z-index:1;
+  max-width:980px; margin:0 auto;
+  padding:20px 24px;
+  display:grid; grid-template-columns:1fr 1fr; gap:18px;
+}
+@media(max-width:720px) { .main { grid-template-columns:1fr; } }
+
+/* ── PANELS ── */
+.panel {
+  background:var(--card); border:1px solid var(--border);
+  border-radius:12px; overflow:hidden;
+  transition:background 0.3s, border-color 0.3s;
+}
+.panel-header {
+  padding:11px 16px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; gap:9px;
+}
+.panel-icon {
+  width:24px; height:24px; border-radius:5px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+.panel-title {
+  font-family:'Unbounded',sans-serif; font-size:10px;
+  font-weight:700; letter-spacing:0.5px;
+}
+.panel-body { padding:16px; }
+.theory-panel { grid-column:1/-1; }
+.xp-badge {
+  margin-left:auto;
+  background:rgba(127,255,110,0.1); border:1px solid rgba(127,255,110,0.2);
+  color:var(--accent); font-family:'Unbounded',sans-serif;
+  font-size:9px; font-weight:700; padding:2px 7px; border-radius:20px;
+}
+
+/* ── THEORY ── */
+.lesson-title {
+  font-family:'Unbounded',sans-serif; font-size:18px; font-weight:900;
+  color:var(--accent); margin-bottom:5px;
+}
+.lesson-subtitle { font-size:12px; color:var(--muted); margin-bottom:14px; line-height:1.6; }
+.theory-content { font-size:13px; line-height:1.8; }
+.theory-content p { margin-bottom:9px; }
+.highlight { color:var(--accent); font-weight:700; }
+.code-example {
+  background:var(--code-bg); border:1px solid var(--border);
+  border-left:3px solid var(--accent3); border-radius:8px;
+  padding:12px 14px; margin:10px 0;
+  font-size:12px; line-height:1.7; overflow-x:auto; white-space:pre;
+  transition:background 0.3s;
+}
+.kw{color:#ff79c6} .fn{color:#50fa7b} .str{color:#f1fa8c}
+.num{color:#bd93f9} .cmt{color:#6272a4;font-style:italic} .var{color:#6eb5ff}
+[data-theme="light"] .kw{color:#9b2335}
+[data-theme="light"] .fn{color:#1a6e2a}
+[data-theme="light"] .str{color:#7a4e00}
+[data-theme="light"] .num{color:#6a3da8}
+[data-theme="light"] .cmt{color:#888}
+[data-theme="light"] .var{color:#1a4d9b}
+
+/* ── EDITOR ── */
+.CodeMirror {
+  font-family:'Space Mono',monospace !important; font-size:12px;
+  border-radius:8px; border:1px solid var(--border);
+  height:auto; min-height:130px; transition:border-color 0.2s;
+}
+.CodeMirror-focused { border-color:var(--accent3) !important; }
+.CodeMirror-scroll { min-height:130px; }
+.CodeMirror-lines { padding:8px 0; }
+[data-theme="light"] .CodeMirror { background:#fff !important; }
+[data-theme="light"] .CodeMirror, [data-theme="light"] .CodeMirror-selected { color:#222; }
+[data-theme="soft"] .CodeMirror { background:#0f0f20 !important; }
+
+.task-description { font-size:12px; line-height:1.7; margin-bottom:10px; }
+.task-hint {
+  background:rgba(110,181,255,0.07); border:1px solid rgba(110,181,255,0.2);
+  border-radius:7px; padding:9px 12px; font-size:11px; color:var(--accent3);
+  margin-bottom:10px; display:none; line-height:1.6;
+}
+.task-hint.visible { display:block; }
+.hint-btn {
+  background:transparent; border:1px solid var(--muted); color:var(--muted);
+  font-family:'Space Mono',monospace; font-size:10px; padding:4px 10px;
+  border-radius:4px; cursor:pointer; transition:all 0.2s; margin-bottom:10px;
+}
+.hint-btn:hover { border-color:var(--accent3); color:var(--accent3); }
+
+/* ── OUTPUT TERMINAL ── */
+.output-terminal {
+  background:#050508; border:1px solid var(--border); border-radius:7px;
+  padding:8px 12px; margin:8px 0; font-size:11px;
+  min-height:36px; max-height:130px; overflow-y:auto;
+  color:var(--accent); line-height:1.6; white-space:pre-wrap;
+  font-family:'Space Mono',monospace; display:none;
+  transition:background 0.3s;
+}
+[data-theme="light"] .output-terminal { background:#f8f8fc; }
+.output-terminal.visible { display:block; }
+.out-label { color:var(--muted); font-size:9px; margin-bottom:3px; display:block; }
+.out-line { color:var(--text); }
+.out-error { color:var(--accent2); }
+
+/* ── BUTTONS ── */
+.btn-row { display:flex; gap:7px; margin-top:8px; }
+.run-btn {
+  flex:1; padding:10px; background:var(--accent); color:#000;
+  border:none; border-radius:7px; font-family:'Unbounded',sans-serif;
+  font-size:11px; font-weight:700; cursor:pointer; transition:all 0.2s;
+}
+.run-btn:hover { filter:brightness(1.15); transform:translateY(-1px); }
+.run-btn:active { transform:translateY(0); }
+.check-btn {
+  flex:1; padding:10px; background:transparent;
+  border:1px solid var(--accent3); color:var(--accent3);
+  border-radius:7px; font-family:'Unbounded',sans-serif;
+  font-size:11px; font-weight:700; cursor:pointer; transition:all 0.2s;
+}
+.check-btn:hover { background:rgba(110,181,255,0.1); }
+
+.feedback-box {
+  margin-top:9px; border-radius:7px; padding:11px 13px;
+  font-size:11px; line-height:1.7; display:none;
+  animation:fadeIn 0.3s ease;
+}
+.feedback-box.success { display:block; background:rgba(127,255,110,0.07); border:1px solid rgba(127,255,110,0.25); color:var(--accent); }
+.feedback-box.fail    { display:block; background:rgba(255,107,107,0.07); border:1px solid rgba(255,107,107,0.25); color:var(--accent2); }
+
+.next-btn {
+  display:none; width:100%; margin-top:9px; padding:10px;
+  background:transparent; border:1px solid var(--accent); color:var(--accent);
+  font-family:'Unbounded',sans-serif; font-size:11px; font-weight:700;
+  border-radius:7px; cursor:pointer; transition:all 0.2s;
+}
+.next-btn:hover { background:var(--accent); color:#000; }
+.next-btn.visible { display:block; }
+
+/* ── MINI CHALLENGE ── */
+.challenge-unlock {
+  margin-top:10px; padding:11px 13px;
+  background:rgba(255,179,71,0.07); border:1px solid rgba(255,179,71,0.25);
+  border-radius:8px; display:none; animation:fadeIn 0.4s ease;
+}
+.challenge-unlock.visible { display:block; }
+.challenge-title {
+  font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700;
+  color:var(--accent4); margin-bottom:6px; display:flex; align-items:center; gap:6px;
+}
+.challenge-desc { font-size:11px; line-height:1.6; color:var(--text); margin-bottom:8px; }
+.challenge-btn {
+  width:100%; padding:9px; background:rgba(255,179,71,0.1);
+  border:1px solid var(--accent4); color:var(--accent4);
+  font-family:'Unbounded',sans-serif; font-size:10px; font-weight:700;
+  border-radius:6px; cursor:pointer; transition:all 0.2s;
+}
+.challenge-btn:hover { background:rgba(255,179,71,0.2); }
+
+/* ── VARIABLE VISUALIZER ── */
+.visualizer {
+  margin-top:9px; padding:11px 13px;
+  background:rgba(110,181,255,0.05); border:1px solid rgba(110,181,255,0.15);
+  border-radius:8px; display:none;
+}
+.visualizer.visible { display:block; }
+.viz-title {
+  font-family:'Unbounded',sans-serif; font-size:9px; font-weight:700;
+  color:var(--accent3); margin-bottom:8px; letter-spacing:0.5px;
+}
+.viz-vars { display:flex; flex-wrap:wrap; gap:7px; }
+.viz-var {
+  background:var(--code-bg); border:1px solid var(--border);
+  border-radius:6px; padding:6px 10px;
+  display:flex; flex-direction:column; gap:2px;
+  animation:varPop 0.3s ease; min-width:80px;
+}
+.viz-var-name { font-size:9px; color:var(--muted); }
+.viz-var-type { font-size:8px; color:var(--accent3); opacity:0.7; }
+.viz-var-val  { font-size:12px; color:var(--accent); font-weight:700; word-break:break-all; }
+
+/* ── INPUT MODAL ── */
+.input-modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7);
+  display:flex; align-items:center; justify-content:center;
+  z-index:1000; display:none; backdrop-filter:blur(4px);
+}
+.input-modal-overlay.visible { display:flex; }
+.input-modal {
+  background:var(--card); border:1px solid var(--accent3);
+  border-radius:12px; padding:20px; width:320px;
+  box-shadow:0 0 40px rgba(110,181,255,0.2);
+  animation:fadeIn 0.2s ease;
+}
+.input-modal-prompt {
+  font-size:13px; color:var(--text); margin-bottom:12px; line-height:1.5;
+}
+.input-modal input {
+  width:100%; background:var(--code-bg); border:1px solid var(--accent3);
+  border-radius:7px; padding:9px 12px; color:var(--accent);
+  font-family:'Space Mono',monospace; font-size:13px; outline:none;
+  margin-bottom:10px;
+}
+.input-modal-btns { display:flex; gap:8px; }
+.input-ok {
+  flex:1; padding:9px; background:var(--accent3); color:#000;
+  border:none; border-radius:7px; font-family:'Unbounded',sans-serif;
+  font-size:11px; font-weight:700; cursor:pointer;
+}
+
+/* ── QUIZ ── */
+.quiz-option {
+  display:block; width:100%; text-align:left; padding:8px 12px;
+  margin-bottom:6px; background:transparent; border:1px solid var(--border);
+  border-radius:6px; color:var(--text); font-family:'Space Mono',monospace;
+  font-size:11px; cursor:pointer; transition:all 0.2s;
+}
+.quiz-option:hover:not(:disabled) { border-color:var(--accent3); color:var(--accent3); }
+.quiz-option.correct { border-color:var(--accent); background:rgba(127,255,110,0.09); color:var(--accent); }
+.quiz-option.wrong   { border-color:var(--accent2); background:rgba(255,107,107,0.09); color:var(--accent2); }
+.quiz-result {
+  font-size:11px; padding:9px 11px; border-radius:6px;
+  margin-top:7px; display:none; line-height:1.6;
+}
+.quiz-result.show.ok  { display:block; background:rgba(127,255,110,0.07); color:var(--accent); border:1px solid rgba(127,255,110,0.2); }
+.quiz-result.show.bad { display:block; background:rgba(255,107,107,0.07); color:var(--accent2); border:1px solid rgba(255,107,107,0.2); }
+
+.stars { display:flex; gap:4px; margin:8px 0 2px; }
+.star { font-size:17px; filter:grayscale(1) opacity(0.2); transition:filter 0.3s; }
+.star.lit { filter:none; animation:pop 0.35s ease; }
+
+/* ── COURSE COMPLETE ── */
+.course-complete {
+  position:fixed; inset:0; z-index:2000;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center;
+  flex-direction:column; gap:20px;
+}
+.course-complete.visible { display:flex; }
+.complete-card {
+  background:var(--card); border:2px solid var(--accent);
+  border-radius:20px; padding:32px 28px; text-align:center; max-width:520px; width:95%;
+  box-shadow:0 0 60px rgba(127,255,110,0.3);
+  animation:fadeIn 0.5s ease;
+  max-height:90vh; overflow-y:auto;
+}
+.complete-trophy { font-size:64px; margin-bottom:16px; animation:bounce 1s ease infinite; }
+.complete-title {
+  font-family:'Unbounded',sans-serif; font-size:22px; font-weight:900;
+  color:var(--accent); margin-bottom:8px;
+}
+.complete-sub { font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.6; }
+.complete-xp {
+  font-family:'Unbounded',sans-serif; font-size:28px; color:var(--accent3);
+  margin-bottom:20px;
+}
+.complete-close {
+  padding:12px 32px; background:var(--accent); color:#000;
+  border:none; border-radius:10px; font-family:'Unbounded',sans-serif;
+  font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s;
+}
+.complete-close:hover { filter:brightness(1.15); }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pop    { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+@keyframes varPop { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+</style>
+</head>
+<body>
+
+<!-- ── INPUT MODAL ── -->
+<div class="input-modal-overlay" id="inputModal">
+  <div class="input-modal">
+    <div class="input-modal-prompt" id="inputPrompt">Введите значение:</div>
+    <input type="text" id="inputField" placeholder="Ваш ввод...">
+    <div class="input-modal-btns">
+      <button class="input-ok" onclick="submitInput()">Ввести ↵</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── COURSE COMPLETE ── -->
+<div class="course-complete" id="courseComplete">
+  <div class="complete-card">
+    <div class="complete-trophy">🏆</div>
+    <div class="complete-title">Курс пройден!</div>
+    <div class="complete-sub">Ты знаешь основы Python.<br>print · переменные · математика · if/else · циклы · списки · словари · функции</div>
+    <div class="complete-xp">⚡ <span id="finalXp">0</span> XP</div>
+
+    <!-- Cert preview canvas -->
+    <canvas id="certCanvas" width="480" height="280" style="width:100%;border-radius:10px;margin-bottom:16px;display:block;border:1px solid var(--border)"></canvas>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+      <button class="complete-close" onclick="downloadCert()">⬇ Скачать сертификат</button>
+      <button class="complete-close" style="background:var(--accent3);color:#000" onclick="shareCert()">🔗 Поделиться</button>
+      <button class="complete-close" style="background:transparent;border:1px solid var(--accent);color:var(--accent)" onclick="closeCourseComplete()">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="logo">Py<span>Learn</span></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 5</div>
+  <div class="xp-total">⚡ <span id="xpCount">0</span></div>
+  <div class="theme-row" title="Тема">
+    <div class="theme-btn theme-dark active" data-t="dark" onclick="setTheme('dark')" title="Тёмная"></div>
+    <div class="theme-btn theme-light" data-t="light" onclick="setTheme('light')" title="Светлая"></div>
+    <div class="theme-btn theme-soft" data-t="soft" onclick="setTheme('soft')" title="Мягкая"></div>
+  </div>
+  <button class="icon-btn active" id="soundBtn" onclick="toggleSound()" title="Звук">🔊</button>
+  <button class="icon-btn" id="sandboxBtn" onclick="openSandbox()" title="Песочница">🏖</button>
+  <button class="icon-btn" onclick="resetProgress()" title="Сброс">↺</button>
+</div>
+
+<div class="lesson-nav" id="lessonNav"></div>
+<div class="main" id="mainContent"></div>
+
+<!-- ── SANDBOX MODAL ── -->
+<div class="sandbox-overlay" id="sandboxOverlay">
+  <div class="sandbox-modal">
+    <div class="sandbox-header">
+      <span class="sandbox-title">🏖 Песочница</span>
+      <span style="font-size:11px;color:var(--muted)">Свободный код — без заданий</span>
+      <div style="display:flex;gap:6px;margin-left:auto">
+        <button class="icon-btn" id="sbSaveBtn" onclick="saveSandbox()" title="Сохранить">💾</button>
+        <button class="icon-btn" onclick="clearSandbox()" title="Очистить">🗑</button>
+        <button class="icon-btn" onclick="closeSandbox()" title="Закрыть">✕</button>
+      </div>
+    </div>
+    <div class="sandbox-body">
+      <div class="sandbox-left">
+        <textarea id="sbCodeArea"></textarea>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="run-btn" onclick="runSandbox()">▶ Запустить</button>
+        </div>
+        <!-- saved scripts -->
+        <div id="savedScripts" style="margin-top:10px"></div>
+      </div>
+      <div class="sandbox-right">
+        <div class="out-label" style="font-size:9px;color:var(--muted);margin-bottom:4px">▶ ВЫВОД:</div>
+        <div class="output-terminal visible" id="sbOutput" style="max-height:300px;min-height:200px"></div>
+        <div class="visualizer" id="sbVisualizer" style="margin-top:10px">
+          <div class="viz-title">📦 ПЕРЕМЕННЫЕ</div>
+          <div class="viz-vars" id="sbVizVars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.sandbox-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.8);
+  display:none; align-items:center; justify-content:center;
+  z-index:500; backdrop-filter:blur(4px);
+}
+.sandbox-overlay.visible { display:flex; }
+.sandbox-modal {
+  background:var(--card); border:1px solid var(--accent3);
+  border-radius:16px; width:96vw; max-width:920px; max-height:90vh;
+  overflow:hidden; display:flex; flex-direction:column;
+  box-shadow:0 0 50px rgba(110,181,255,0.15);
+  animation:fadeIn 0.25s ease;
+}
+.sandbox-header {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 18px; border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.sandbox-title {
+  font-family:'Unbounded',sans-serif; font-size:14px;
+  font-weight:900; color:var(--accent3);
+}
+.sandbox-body {
+  display:grid; grid-template-columns:1fr 1fr; gap:14px;
+  padding:14px 18px; overflow-y:auto; flex:1;
+}
+@media(max-width:640px) { .sandbox-body { grid-template-columns:1fr; } }
+.sandbox-left, .sandbox-right { display:flex; flex-direction:column; gap:6px; }
+.saved-script {
+  display:flex; align-items:center; gap:6px;
+  padding:6px 10px; background:var(--code-bg);
+  border:1px solid var(--border); border-radius:6px;
+  cursor:pointer; transition:border-color 0.2s; margin-bottom:4px;
+}
+.saved-script:hover { border-color:var(--accent3); }
+.saved-script-name { font-size:11px; color:var(--text); flex:1; }
+.saved-script-del {
+  background:transparent; border:none; color:var(--accent2);
+  cursor:pointer; font-size:13px; padding:0 2px; line-height:1;
+}
+.saved-label {
+  font-family:'Unbounded',sans-serif; font-size:9px;
+  color:var(--muted); letter-spacing:0.5px; margin-bottom:4px;
+}
+</style>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// SANDBOX
+// ══════════════════════════════════════════════════════════════════
+let sbEditor = null;
+const SB_KEY = 'pl_sandbox_scripts';
+
+function openSandbox() {
+  document.getElementById('sandboxOverlay').classList.add('visible');
+  if (!sbEditor) {
+    const theme = document.documentElement.getAttribute('data-theme')==='light'?'default':'dracula';
+    sbEditor = CodeMirror.fromTextArea(document.getElementById('sbCodeArea'), {
+      mode:'python', theme, lineNumbers:true,
+      autoCloseBrackets:true, matchBrackets:true,
+      indentUnit:4, tabSize:4, indentWithTabs:false,
+      extraKeys:{ Tab:cm=>cm.execCommand('indentMore'), 'Shift-Tab':cm=>cm.execCommand('indentLess') }
+    });
+    sbEditor.setValue('# Свободная зона — пиши любой Python!\n# Поддерживается input(), циклы, функции, всё!\n\nname = input("Как тебя зовут? ")\nprint("Привет,", name, "!")\n');
+  }
+  renderSavedScripts();
+}
+
+function closeSandbox() {
+  document.getElementById('sandboxOverlay').classList.remove('visible');
+}
+
+async function runSandbox() {
+  const code = sbEditor.getValue().trim();
+  const out = document.getElementById('sbOutput');
+  out.innerHTML = '';
+  if (!code) { out.innerHTML='<span style="color:var(--accent4)">✏️ Редактор пуст.</span>'; return; }
+  const {output, error, vars} = await runPython(code);
+  if (error) {
+    out.innerHTML = `<span class="out-error">⚠ ${escapeHtml(cleanErr(error))}</span>`;
+  } else {
+    output.trim().split('\n').forEach(l => {
+      out.innerHTML += `<span class="out-line">${escapeHtml(l)}</span>\n`;
+    });
+    if (!output.trim()) out.innerHTML = '<span style="color:var(--muted)">— нет вывода —</span>';
+  }
+  // viz
+  const sbViz = document.getElementById('sbVisualizer');
+  const entries = Object.entries(vars);
+  if (entries.length) {
+    sbViz.style.display = 'block';
+    document.getElementById('sbVizVars').innerHTML = entries.map(([name,info]) => {
+      const raw = info.val;
+      let display;
+      if (Array.isArray(raw)) {
+        // Rich list visualization
+        display = renderListViz(raw);
+        return `<div class="viz-var" style="min-width:100%;flex-direction:column">
+          <span class="viz-var-name">${escapeHtml(name)}</span>
+          <span class="viz-var-type">list[${raw.length}]</span>
+          ${display}
+        </div>`;
+      } else if (raw !== null && typeof raw === 'object') {
+        display = renderDictViz(raw);
+        return `<div class="viz-var" style="min-width:100%;flex-direction:column">
+          <span class="viz-var-name">${escapeHtml(name)}</span>
+          <span class="viz-var-type">dict</span>
+          ${display}
+        </div>`;
+      } else {
+        const v = typeof raw==='string'?`"${raw}"`:String(raw);
+        return `<div class="viz-var">
+          <span class="viz-var-name">${escapeHtml(name)}</span>
+          <span class="viz-var-type">${info.type}</span>
+          <span class="viz-var-val">${escapeHtml(v)}</span>
+        </div>`;
+      }
+    }).join('');
+  } else { sbViz.style.display='none'; }
+}
+
+function clearSandbox() {
+  if (sbEditor) sbEditor.setValue('');
+  document.getElementById('sbOutput').innerHTML = '';
+  document.getElementById('sbVisualizer').style.display = 'none';
+}
+
+function saveSandbox() {
+  const code = sbEditor.getValue().trim();
+  if (!code) return;
+  const name = prompt('Название скрипта:', 'Скрипт ' + (Date.now()%10000));
+  if (!name) return;
+  const scripts = getSavedScripts();
+  scripts.push({ name, code, ts: Date.now() });
+  localStorage.setItem(SB_KEY, JSON.stringify(scripts));
+  renderSavedScripts();
+}
+
+function getSavedScripts() {
+  try { return JSON.parse(localStorage.getItem(SB_KEY)||'[]'); } catch { return []; }
+}
+
+function renderSavedScripts() {
+  const scripts = getSavedScripts();
+  const el = document.getElementById('savedScripts');
+  if (!scripts.length) { el.innerHTML=''; return; }
+  el.innerHTML = `<div class="saved-label">СОХРАНЁННЫЕ СКРИПТЫ</div>` +
+    scripts.map((s,i) => `
+      <div class="saved-script" onclick="loadScript(${i})">
+        <span class="saved-script-name">📄 ${escapeHtml(s.name)}</span>
+        <button class="saved-script-del" onclick="event.stopPropagation();deleteScript(${i})">✕</button>
+      </div>
+    `).join('');
+}
+
+function loadScript(i) {
+  const scripts = getSavedScripts();
+  if (scripts[i]) sbEditor.setValue(scripts[i].code);
+}
+
+function deleteScript(i) {
+  const scripts = getSavedScripts();
+  scripts.splice(i,1);
+  localStorage.setItem(SB_KEY, JSON.stringify(scripts));
+  renderSavedScripts();
+}
+</script>
+<script>
+// ══════════════════════════════════════════════════════════════════
+// LESSONS
+// ══════════════════════════════════════════════════════════════════
+const LESSONS = [
+  {
+    id:0,
+    title:"print() — первый шаг",
+    subtitle:"Любая программа начинается с вывода текста. print() показывает что угодно на экран.",
+    theory:`<p>Функция <span class="highlight">print()</span> выводит текст или числа на экран.</p>
+<p>Текст — в кавычках: <span class="highlight">'...'</span> или <span class="highlight">"..."</span>. Числа — без кавычек.</p>`,
+    code:`<span class="fn">print</span>(<span class="str">"Привет, мир!"</span>)
+<span class="fn">print</span>(<span class="str">'Я учу Python'</span>)
+<span class="fn">print</span>(<span class="num">2024</span>)   <span class="cmt"># числа без кавычек</span>`,
+    starter:'print("Привет, мир!")\n',
+    task:"Напиши два print(): первый выводит твоё имя, второй — твой возраст.",
+    hint:'print("Тимур")\nprint(17)',
+    quiz:{
+      q:"Как правильно вывести текст?",
+      options:["print(Привет)",'print("Привет")',"Print('Привет')","write('Привет')"],
+      correct:1, explanation:"print() — маленькими буквами, текст — в кавычках."
+    },
+    check(out,code){
+      const lines = out.trim().split('\n').filter(l=>l.trim());
+      return lines.length >= 2;
+    },
+    failMsg:"Должно быть минимум 2 строки вывода. Напиши два print() — например, своё имя и возраст.",
+    challenge:{
+      desc:"🔥 Бонус: выведи три строки — имя, возраст и любимый язык программирования.",
+      check(out){ return out.trim().split('\n').filter(l=>l.trim()).length>=3; },
+      failMsg:"Нужно три строки вывода.",
+      xp:15
+    }
+  },
+  {
+    id:1,
+    title:"Переменные",
+    subtitle:"Переменная — контейнер с именем, в котором хранится значение.",
+    theory:`<p>Создание: имя <span class="highlight">=</span> значение. Строки — в кавычках, числа — без, булевы — <span class="highlight">True</span>/<span class="highlight">False</span>.</p>
+<p>Имя переменной не может начинаться с цифры и не должно содержать пробелов.</p>`,
+    code:`<span class="var">name</span> = <span class="str">"Тимур"</span>
+<span class="var">age</span> = <span class="num">17</span>
+<span class="var">is_cool</span> = <span class="kw">True</span>
+
+<span class="fn">print</span>(<span class="var">name</span>)    <span class="cmt"># Тимур</span>
+<span class="fn">print</span>(<span class="var">age</span>)     <span class="cmt"># 17</span>`,
+    starter:'city = "Алматы"\nprint(city)\n',
+    task:"Создай переменные city (твой город) и birth_year (год рождения). Выведи обе.",
+    hint:'city = "Алматы"\nbirth_year = 2007\nprint(city)\nprint(birth_year)',
+    quiz:{
+      q:"Что выведет: x = 42  →  print(x)?",
+      options:['"x"',"x","42","Ошибка"],
+      correct:2, explanation:"print(x) выводит значение переменной, не её имя."
+    },
+    check(out,code){
+      const lines = out.trim().split('\n').filter(l=>l.trim());
+      // Accept any 2+ lines of output as long as code has at least one assignment
+      return lines.length >= 2 && /\w+\s*=/.test(code);
+    },
+    failMsg:"Создай переменные (используй =) и выведи их через print() — должно быть минимум 2 строки.",
+    challenge:{
+      desc:"🔥 Бонус: создай переменную full_name = имя + \" \" + фамилия и выведи её.",
+      check(out,code){ return /\+/.test(code) && out.trim().split('\n').filter(l=>l.trim()).length>=1; },
+      failMsg:"Используй + для склейки строк.",
+      xp:15
+    }
+  },
+  {
+    id:2,
+    title:"Математика",
+    subtitle:"Python считает как калькулятор — и даже лучше.",
+    theory:`<p><span class="highlight">+</span> <span class="highlight">-</span> <span class="highlight">*</span> <span class="highlight">/</span> — базовые. <span class="highlight">**</span> — степень. <span class="highlight">%</span> — остаток. <span class="highlight">//</span> — целое деление.</p>
+<p>Результат можно сохранить в переменную или считать прямо в print().</p>`,
+    code:`<span class="fn">print</span>(<span class="num">2</span> ** <span class="num">10</span>)    <span class="cmt"># 1024</span>
+<span class="fn">print</span>(<span class="num">17</span> % <span class="num">5</span>)    <span class="cmt"># 2</span>
+
+<span class="var">r</span> = <span class="num">100</span> / <span class="num">7</span>
+<span class="fn">print</span>(<span class="var">r</span>)          <span class="cmt"># 14.28...</span>`,
+    starter:'print(2 ** 10)\n',
+    task:"Посчитай сколько минут в неделе (7 × 24 × 60) и выведи результат.",
+    hint:'print(7 * 24 * 60)',
+    quiz:{
+      q:"Что выведет print(2 ** 3)?",
+      options:["6","8","9","23"],
+      correct:1, explanation:"** — степень: 2³ = 2×2×2 = 8"
+    },
+    check(out){ return out.includes('10080'); },
+    failMsg:"Ответ должен быть 10080. Попробуй: print(7 * 24 * 60)",
+    challenge:{
+      desc:"🔥 Бонус: посчитай сколько секунд в году и выведи. (365 × 24 × 60 × 60)",
+      check(out){ return out.includes('31536000'); },
+      failMsg:"Ответ: 31536000. Попробуй 365*24*60*60",
+      xp:15
+    }
+  },
+  {
+    id:3,
+    title:"Условия if / else",
+    subtitle:"Программа принимает решения — как человек!",
+    theory:`<p><span class="highlight">if</span> выполняет код если условие истинно. <span class="highlight">else</span> — если ложно. <span class="highlight">elif</span> — ещё одно условие.</p>
+<p>Код внутри блоков сдвигается на <span class="highlight">4 пробела</span>. Без отступа — SyntaxError!</p>`,
+    code:`<span class="var">age</span> = <span class="num">17</span>
+
+<span class="kw">if</span> <span class="var">age</span> >= <span class="num">18</span>:
+    <span class="fn">print</span>(<span class="str">"Взрослый"</span>)
+<span class="kw">elif</span> <span class="var">age</span> >= <span class="num">13</span>:
+    <span class="fn">print</span>(<span class="str">"Подросток"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="str">"Ребёнок"</span>)`,
+    starter:'score = 75\n\nif score >= 60:\n    print("Сдал!")\n',
+    task:'score = 75. Если >= 60 → "Сдал!", иначе → "Не сдал".',
+    hint:'score = 75\nif score >= 60:\n    print("Сдал!")\nelse:\n    print("Не сдал")',
+    quiz:{
+      q:"x=3. Что выведет: if x>5: print('да') else: print('нет')?",
+      options:["да","нет","да нет","Ошибка"],
+      correct:1, explanation:"3 не больше 5 → else → 'нет'"
+    },
+    check(out,code){ return out.includes('дал') && /if/.test(code); },
+    failMsg:"Используй if/else. Вывод должен содержать 'Сдал!' или 'Не сдал'.",
+    challenge:{
+      desc:"🔥 Бонус: добавь elif — если score >= 80, выведи 'Отлично!', >= 60 — 'Сдал!', иначе — 'Не сдал'.",
+      check(out,code){ return /elif/.test(code); },
+      failMsg:"Используй elif для дополнительного условия.",
+      xp:20
+    }
+  },
+  {
+    id:4,
+    title:"Циклы for",
+    subtitle:"Цикл повторяет код много раз — без копипасты!",
+    theory:`<p><span class="highlight">for</span> перебирает элементы. <span class="highlight">range(n)</span> — числа 0..n-1. <span class="highlight">range(a,b)</span> — от a до b-1.</p>
+<p>Код внутри цикла — с отступом 4 пробела.</p>`,
+    code:`<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">5</span>):
+    <span class="fn">print</span>(<span class="var">i</span>)        <span class="cmt"># 0,1,2,3,4</span>
+
+<span class="kw">for</span> <span class="var">i</span> <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="fn">print</span>(<span class="str">"Python!"</span>)  <span class="cmt"># 5 раз</span>`,
+    starter:'for i in range(1, 11):\n    print(i)\n',
+    task:"Выведи таблицу умножения числа 3: от 3×1 до 3×10 с помощью цикла for.",
+    hint:'for i in range(1, 11):\n    print(3 * i)',
+    quiz:{
+      q:"Сколько раз выполнится: for i in range(3): print(i)?",
+      options:["2 раза","3 раза","4 раза","1 раз"],
+      correct:1, explanation:"range(3) = 0,1,2 — три числа."
+    },
+    check(out,code){
+      const nums=out.trim().split('\n').map(l=>parseInt(l.trim())).filter(n=>!isNaN(n));
+      return nums.includes(3)&&nums.includes(30)&&nums.length>=10&&/for/.test(code);
+    },
+    failMsg:"Используй for range(1,11). Результат: 3, 6, 9, ... 30",
+    challenge:{
+      desc:"🔥 Бонус: выведи только чётные числа от 1 до 20 (используй range с шагом 2).",
+      check(out,code){
+        const nums=out.trim().split('\n').map(l=>parseInt(l.trim())).filter(n=>!isNaN(n));
+        return nums.includes(2)&&nums.includes(20)&&nums.every(n=>n%2===0)&&nums.length>=10;
+      },
+      failMsg:"Попробуй range(2, 21, 2) — третий аргумент это шаг.",
+      xp:20
+    }
+  },
+  // ── УРОК 6: СПИСКИ ──────────────────────────────────────────────
+  {
+    id:5,
+    title:"Списки (list)",
+    subtitle:"Список хранит несколько значений в одной переменной — как корзина с товарами.",
+    theory:`<p>Список создаётся в квадратных скобках: <span class="highlight">[1, 2, 3]</span>. Элементы нумеруются с нуля.</p>
+<p><span class="highlight">.append(x)</span> добавляет в конец. <span class="highlight">len(list)</span> — длина. <span class="highlight">list[0]</span> — первый элемент, <span class="highlight">list[-1]</span> — последний.</p>`,
+    code:`<span class="var">fruits</span> = [<span class="str">"яблоко"</span>, <span class="str">"груша"</span>, <span class="str">"слива"</span>]
+
+<span class="fn">print</span>(<span class="var">fruits</span>[<span class="num">0</span>])     <span class="cmt"># яблоко</span>
+<span class="fn">print</span>(<span class="fn">len</span>(<span class="var">fruits</span>))   <span class="cmt"># 3</span>
+
+<span class="var">fruits</span>[<span class="num">1</span>] = <span class="str">"банан"</span>   <span class="cmt"># замена</span>
+<span class="var">fruits</span>.<span class="fn">append</span>(<span class="str">"манго"</span>) <span class="cmt"># добавление</span>
+<span class="fn">print</span>(<span class="var">fruits</span>)          <span class="cmt"># все элементы</span>`,
+    starter:'fruits = ["яблоко", "апельсин", "слива"]\nprint(fruits)\n',
+    task:'Создай список fruits из 3 фруктов. Замени второй элемент (индекс 1) на "Банан". Выведи список и его длину через len().',
+    hint:'fruits = ["яблоко", "апельсин", "слива"]\nfruits[1] = "Банан"\nprint(fruits)\nprint(len(fruits))',
+    quiz:{
+      q:"Какой индекс у первого элемента списка?",
+      options:["1","0","-1","Нет индекса"],
+      correct:1, explanation:"Нумерация с нуля: list[0] — первый, list[1] — второй."
+    },
+    check(out,code){
+      return out.toLowerCase().includes('банан') && /\[\s*1\s*\]\s*=/.test(code) && /len\s*\(/.test(code);
+    },
+    failMsg:'Замени fruits[1] = "Банан", выведи print(fruits) и print(len(fruits)).',
+    challenge:{
+      desc:'🔥 Бонус: добавь в список ещё 2 фрукта через .append() и выведи итоговую длину.',
+      check(out,code){
+        return (code.match(/\.append\s*\(/g)||[]).length>=2 && /len\s*\(/.test(code);
+      },
+      failMsg:'Используй .append() дважды и выведи len(fruits).',
+      xp:20
+    }
+  },
+  // ── УРОК 7: СЛОВАРИ ─────────────────────────────────────────────
+  {
+    id:6,
+    title:"Словари (dict)",
+    subtitle:"Словарь хранит пары «ключ: значение» — как настоящий словарь, где слово → перевод.",
+    theory:`<p>Создаётся в фигурных скобках: <span class="highlight">{"ключ": значение}</span>. Доступ: <span class="highlight">d["ключ"]</span>.</p>
+<p>Проверить ключ: <span class="highlight">"ключ" in d</span>. Все ключи: <span class="highlight">d.keys()</span>. Добавить: <span class="highlight">d["новый"] = значение</span>.</p>`,
+    code:`<span class="var">person</span> = {
+    <span class="str">"name"</span>: <span class="str">"Тимур"</span>,
+    <span class="str">"age"</span>: <span class="num">17</span>,
+    <span class="str">"city"</span>: <span class="str">"Алматы"</span>
+}
+
+<span class="fn">print</span>(<span class="var">person</span>[<span class="str">"name"</span>])    <span class="cmt"># Тимур</span>
+<span class="fn">print</span>(<span class="str">"age"</span> <span class="kw">in</span> <span class="var">person</span>)  <span class="cmt"># True</span>
+<span class="var">person</span>[<span class="str">"age"</span>] = <span class="num">18</span>     <span class="cmt"># изменить</span>`,
+    starter:'person = {\n    "name": "Тимур",\n    "age": 17\n}\nprint(person)\n',
+    task:'Создай словарь person с ключами "name" и "age". Выведи каждое значение отдельно через print(person["name"]) и print(person["age"]).',
+    hint:'person = {"name": "Тимур", "age": 17}\nprint(person["name"])\nprint(person["age"])',
+    quiz:{
+      q:'Как получить значение ключа "age" из словаря d?',
+      options:['d.age','d("age")','d["age"]','d{age}'],
+      correct:2, explanation:'Доступ к словарю — через квадратные скобки: d["age"].'
+    },
+    check(out,code){
+      const hasCurly = /\{/.test(code);
+      const hasKeys  = /"name"\s*:/.test(code) && /"age"\s*:/.test(code);
+      const twoLines = out.trim().split('\n').filter(l=>l.trim()).length>=2;
+      return hasCurly && hasKeys && twoLines;
+    },
+    failMsg:'Создай словарь с {} и ключами "name" и "age", выведи оба значения через print(person["..."]).',
+    challenge:{
+      desc:'🔥 Бонус: добавь ключ "city" и выведи все значения цикл for: for key in person: print(key, "=", person[key])',
+      check(out,code){
+        return /for\s+\w+\s+in\s+\w+/.test(code) && /"city"/.test(code);
+      },
+      failMsg:'Добавь "city" в словарь и используй for key in person: ...',
+      xp:25
+    }
+  },
+  // ── УРОК 8: ФУНКЦИИ ─────────────────────────────────────────────
+  {
+    id:7,
+    title:"Функции (def)",
+    subtitle:"Функция — блок кода с именем. Написал один раз — вызывай сколько угодно.",
+    theory:`<p>Создаётся словом <span class="highlight">def</span>, затем имя, параметры в скобках и двоеточие. Тело — с отступом.</p>
+<p><span class="highlight">return</span> возвращает результат. Без return функция возвращает <span class="highlight">None</span>. Функцию вызывают по имени: <span class="highlight">greet("Тимур")</span>.</p>`,
+    code:`<span class="kw">def</span> <span class="fn">greet</span>(<span class="var">name</span>):
+    <span class="fn">print</span>(<span class="str">"Привет, "</span> + <span class="var">name</span> + <span class="str">"!"</span>)
+
+<span class="fn">greet</span>(<span class="str">"Тимур"</span>)    <span class="cmt"># Привет, Тимур!</span>
+
+<span class="kw">def</span> <span class="fn">add</span>(<span class="var">a</span>, <span class="var">b</span>):
+    <span class="kw">return</span> <span class="var">a</span> + <span class="var">b</span>
+
+<span class="fn">print</span>(<span class="fn">add</span>(<span class="num">3</span>, <span class="num">4</span>))    <span class="cmt"># 7</span>`,
+    starter:'def greet(name):\n    print("Привет, " + name + "!")\n\ngreet("Тимур")\n',
+    task:'Напиши функцию square(n), которая возвращает квадрат числа (n * n). Вызови её для 3, 5 и 10.',
+    hint:'def square(n):\n    return n * n\n\nprint(square(3))\nprint(square(5))\nprint(square(10))',
+    quiz:{
+      q:'Что делает return в функции?',
+      options:['Завершает программу','Возвращает значение вызывающему коду','Печатает результат','Вызывает функцию снова'],
+      correct:1, explanation:'return передаёт значение обратно туда, откуда вызвали функцию.'
+    },
+    check(out,code){
+      const nums=out.trim().split('\n').map(l=>parseInt(l.trim())).filter(n=>!isNaN(n));
+      return /def\s+\w+/.test(code) && /return/.test(code) && nums.includes(9) && nums.includes(25) && nums.includes(100);
+    },
+    failMsg:'Функция должна использовать return. Ожидаемые результаты: 9, 25, 100.',
+    challenge:{
+      desc:'🔥 Бонус: напиши функцию is_even(n) — возвращает True если n чётное, иначе False. Проверь для 4 и 7.',
+      check(out,code){
+        return /def\s+\w+/.test(code) && /%/.test(code) && out.includes('True') && out.includes('False');
+      },
+      failMsg:'Используй n % 2 == 0 и верни True/False.',
+      xp:25
+    }
+  }
+];
+
+// ══════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════
+let currentLesson = 0;
+let completedLessons = new Set();
+let challengesDone = new Set();
+let xp = 0;
+let editors = {};
+let quizDone = false;
+let taskDone = false;
+let soundEnabled = true;
+let inputResolve = null;
+
+function saveState() {
+  localStorage.setItem('pl3_lesson', currentLesson);
+  localStorage.setItem('pl3_done', JSON.stringify([...completedLessons]));
+  localStorage.setItem('pl3_challenges', JSON.stringify([...challengesDone]));
+  localStorage.setItem('pl3_xp', xp);
+  localStorage.setItem('pl3_theme', document.documentElement.getAttribute('data-theme'));
+  localStorage.setItem('pl3_sound', soundEnabled);
+}
+
+function loadState() {
+  try {
+    currentLesson = parseInt(localStorage.getItem('pl3_lesson')||'0');
+    completedLessons = new Set(JSON.parse(localStorage.getItem('pl3_done')||'[]'));
+    challengesDone   = new Set(JSON.parse(localStorage.getItem('pl3_challenges')||'[]'));
+    xp = parseInt(localStorage.getItem('pl3_xp')||'0');
+    const t = localStorage.getItem('pl3_theme')||'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    updateThemeBtns(t);
+    soundEnabled = localStorage.getItem('pl3_sound') !== 'false';
+    document.getElementById('soundBtn').classList.toggle('active', soundEnabled);
+    document.getElementById('soundBtn').textContent = soundEnabled ? '🔊' : '🔇';
+  } catch(e) {
+    currentLesson=0; completedLessons=new Set(); challengesDone=new Set(); xp=0;
+  }
+}
+
+function resetProgress() {
+  if (!confirm('Сбросить весь прогресс?')) return;
+  ['pl3_lesson','pl3_done','pl3_challenges','pl3_xp'].forEach(k=>localStorage.removeItem(k));
+  currentLesson=0; completedLessons=new Set(); challengesDone=new Set(); xp=0;
+  quizDone=false; taskDone=false;
+  renderNav(); renderLesson();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// THEME & SOUND
+// ══════════════════════════════════════════════════════════════════
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  updateThemeBtns(t);
+  // Refresh CodeMirror theme
+  const theme = t==='dark'?'dracula':t==='soft'?'dracula':'default';
+  Object.values(editors).forEach(cm => cm.setOption('theme', theme));
+  saveState();
+}
+
+function updateThemeBtns(t) {
+  document.querySelectorAll('.theme-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.t===t);
+  });
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundBtn');
+  btn.textContent = soundEnabled ? '🔊' : '🔇';
+  btn.classList.toggle('active', soundEnabled);
+  saveState();
+}
+
+// Web Audio API sound effects
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+
+function playSound(type) {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime+0.1);
+      osc.frequency.setValueAtTime(784, ctx.currentTime+0.2);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.5);
+      osc.start(); osc.stop(ctx.currentTime+0.5);
+    } else if (type === 'wrong') {
+      osc.frequency.setValueAtTime(220, ctx.currentTime);
+      osc.frequency.setValueAtTime(180, ctx.currentTime+0.15);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.35);
+      osc.start(); osc.stop(ctx.currentTime+0.35);
+    } else if (type === 'complete') {
+      [523,659,784,1047].forEach((f,i) => {
+        const o2=ctx.createOscillator(), g2=ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.frequency.value=f;
+        g2.gain.setValueAtTime(0,ctx.currentTime+i*0.12);
+        g2.gain.linearRampToValueAtTime(0.15,ctx.currentTime+i*0.12+0.05);
+        g2.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.12+0.4);
+        o2.start(ctx.currentTime+i*0.12); o2.stop(ctx.currentTime+i*0.12+0.4);
+      });
+    } else if (type === 'click') {
+      osc.frequency.value=800;
+      gain.gain.setValueAtTime(0.06,ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.08);
+      osc.start(); osc.stop(ctx.currentTime+0.08);
+    }
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INPUT() MODAL
+// ══════════════════════════════════════════════════════════════════
+function showInputModal(prompt) {
+  return new Promise(resolve => {
+    inputResolve = resolve;
+    document.getElementById('inputPrompt').textContent = prompt || 'Введите значение:';
+    document.getElementById('inputField').value = '';
+    document.getElementById('inputModal').classList.add('visible');
+    setTimeout(() => document.getElementById('inputField').focus(), 100);
+  });
+}
+
+function submitInput() {
+  const val = document.getElementById('inputField').value;
+  document.getElementById('inputModal').classList.remove('visible');
+  if (inputResolve) { inputResolve(val); inputResolve=null; }
+}
+
+document.getElementById('inputField').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitInput();
+});
+
+// ══════════════════════════════════════════════════════════════════
+// SKULPT RUNNER
+// ══════════════════════════════════════════════════════════════════
+function runPython(code) {
+  return new Promise(resolve => {
+    let output = '';
+    const vars = {};
+
+    Sk.configure({
+      output: text => { output += text; },
+      read: x => {
+        if (Sk.builtinFiles?.files[x]) return Sk.builtinFiles.files[x];
+        throw `File not found: '${x}'`;
+      },
+      inputfun: prompt => showInputModal(prompt),
+      inputfunTakesPrompt: true,
+      execLimit: 10000,
+      __future__: Sk.python3
+    });
+
+    Sk.misceval.asyncToPromise(() =>
+      Sk.importMainWithBody('<stdin>', false, code, true)
+    ).then(
+      mod => {
+        // Extract variables from module
+        if (mod && mod.$d) {
+          for (const [k,v] of Object.entries(mod.$d)) {
+            if (!k.startsWith('__')) {
+              try {
+                const js = Sk.ffi.remapToJs(v);
+                if (typeof js !== 'function') vars[k] = { val:js, type:v.tp$name||typeof js };
+              } catch(e) {}
+            }
+          }
+        }
+        resolve({ output, error:null, vars });
+      },
+      err => resolve({ output, error:err.toString(), vars })
+    );
+  });
+}
+
+// ══════════════════════════════════════════════════════════════════
+// VISUALIZER — lists, dicts, scalars
+// ══════════════════════════════════════════════════════════════════
+function renderListViz(arr) {
+  if (!arr.length) return '<span style="color:var(--muted);font-size:11px">пустой список []</span>';
+  return `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">` +
+    arr.map((v,i) => {
+      const disp = typeof v==='string'?`"${v}"`:String(v);
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+        <div style="background:var(--code-bg);border:1px solid var(--accent3);border-radius:4px;padding:4px 8px;font-size:11px;color:var(--accent);min-width:40px;text-align:center">${escapeHtml(disp)}</div>
+        <div style="font-size:9px;color:var(--muted)">[${i}]</div>
+      </div>`;
+    }).join('<div style="color:var(--border);align-self:center;font-size:16px;padding:0 2px">→</div>') +
+    `</div>`;
+}
+
+function renderDictViz(obj) {
+  const entries = Object.entries(obj);
+  if (!entries.length) return '<span style="color:var(--muted);font-size:11px">пустой словарь {}</span>';
+  return `<table style="border-collapse:collapse;margin-top:6px;font-size:11px;width:100%">` +
+    entries.map(([k,v]) => {
+      const disp = typeof v==='string'?`"${v}"`:String(v);
+      return `<tr>
+        <td style="padding:3px 8px 3px 0;color:var(--accent3);white-space:nowrap">"${escapeHtml(k)}"</td>
+        <td style="padding:3px 4px;color:var(--muted)">:</td>
+        <td style="padding:3px 0;color:var(--accent)">${escapeHtml(disp)}</td>
+      </tr>`;
+    }).join('') +
+    `</table>`;
+}
+
+function renderViz(vars) {
+  const viz = document.getElementById('visualizer');
+  const entries = Object.entries(vars);
+  if (!entries.length) { viz.classList.remove('visible'); return; }
+  viz.classList.add('visible');
+  document.getElementById('vizVars').innerHTML = entries.map(([name,info]) => {
+    const raw = info.val;
+    if (Array.isArray(raw)) {
+      return `<div class="viz-var" style="min-width:100%;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="viz-var-name">${escapeHtml(name)}</span>
+          <span class="viz-var-type">list[${raw.length}]</span>
+        </div>
+        ${renderListViz(raw)}
+      </div>`;
+    } else if (raw !== null && typeof raw === 'object') {
+      return `<div class="viz-var" style="min-width:100%;flex-direction:column;gap:4px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="viz-var-name">${escapeHtml(name)}</span>
+          <span class="viz-var-type">dict</span>
+        </div>
+        ${renderDictViz(raw)}
+      </div>`;
+    } else {
+      const v = typeof raw==='string'?`"${raw}"`:String(raw);
+      return `<div class="viz-var">
+        <span class="viz-var-name">${escapeHtml(name)}</span>
+        <span class="viz-var-type">${info.type}</span>
+        <span class="viz-var-val">${escapeHtml(v)}</span>
+      </div>`;
+    }
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════════
+function renderNav() {
+  document.getElementById('lessonNav').innerHTML = LESSONS.map((l,i) => `
+    <button class="nav-btn ${i===currentLesson?'active':''} ${completedLessons.has(i)&&i!==currentLesson?'done':''}"
+      onclick="goLesson(${i})">${i+1}. ${l.title}</button>
+  `).join('');
+  const pct = (completedLessons.size/LESSONS.length)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${completedLessons.size} / ${LESSONS.length}`;
+  document.getElementById('xpCount').textContent = xp;
+}
+
+function goLesson(idx) {
+  playSound('click');
+  currentLesson=idx; quizDone=false; taskDone=false;
+  renderNav(); renderLesson(); saveState();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LESSON RENDER
+// ══════════════════════════════════════════════════════════════════
+function renderLesson() {
+  const lesson = LESSONS[currentLesson];
+  const done = completedLessons.has(currentLesson);
+  const chalDone = challengesDone.has(currentLesson);
+  taskDone = done;
+
+  const theme = document.documentElement.getAttribute('data-theme');
+  const cmTheme = theme==='light'?'default':'dracula';
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="panel theory-panel">
+      <div class="panel-header">
+        <div class="panel-icon" style="background:rgba(127,255,110,0.1)">📖</div>
+        <div class="panel-title" style="color:var(--accent)">ТЕОРИЯ</div>
+        <div class="xp-badge">Урок ${currentLesson+1}</div>
+      </div>
+      <div class="panel-body">
+        <div class="lesson-title">${lesson.title}</div>
+        <div class="lesson-subtitle">${lesson.subtitle}</div>
+        <div class="theory-content">${lesson.theory}</div>
+        <div class="code-example">${lesson.code}</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon" style="background:rgba(110,181,255,0.1)">⌨️</div>
+        <div class="panel-title" style="color:var(--accent3)">ЗАДАНИЕ</div>
+      </div>
+      <div class="panel-body">
+        <div class="task-description">${lesson.task}</div>
+        <button class="hint-btn" onclick="toggleHint()">💡 Подсказка</button>
+        <div class="task-hint" id="taskHint"><code style="font-size:11px;white-space:pre">${lesson.hint}</code></div>
+        <textarea id="codeArea"></textarea>
+        <div class="output-terminal" id="outputTerm"></div>
+        <div class="visualizer" id="visualizer">
+          <div class="viz-title">📦 ПЕРЕМЕННЫЕ В ПАМЯТИ</div>
+          <div class="viz-vars" id="vizVars"></div>
+        </div>
+        <div class="btn-row">
+          <button class="run-btn" onclick="runCode()">▶ Запустить</button>
+          <button class="check-btn" onclick="checkCode()">✓ Проверить</button>
+        </div>
+        <div class="feedback-box" id="feedbackBox"></div>
+        <div class="challenge-unlock ${done&&!chalDone?'visible':''}" id="challengeBlock">
+          <div class="challenge-title">🔥 МИ­НИ-ЧЕЛЛЕНДЖ <span style="color:var(--accent4);font-size:9px">+${lesson.challenge.xp} XP</span></div>
+          <div class="challenge-desc">${lesson.challenge.desc}</div>
+          <button class="challenge-btn" onclick="checkChallenge()">Проверить челлендж</button>
+          <div class="feedback-box" id="challengeFeedback" style="margin-top:8px"></div>
+        </div>
+        ${chalDone?`<div class="feedback-box success" style="display:block;margin-top:8px">🔥 Челлендж выполнен! +${lesson.challenge.xp} XP</div>`:''}
+        <button class="next-btn ${done?'visible':''}" id="nextBtn" onclick="nextLesson()">
+          ${currentLesson<LESSONS.length-1?'Следующий урок →':'🏆 Завершить курс!'}
+        </button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-icon" style="background:rgba(255,107,107,0.1)">🧠</div>
+        <div class="panel-title" style="color:var(--accent2)">ТЕСТ</div>
+      </div>
+      <div class="panel-body">
+        <div class="task-description"><strong>${lesson.quiz.q}</strong></div>
+        ${lesson.quiz.options.map((o,i)=>`
+          <button class="quiz-option" id="qopt${i}" onclick="answerQuiz(${i})">${o}</button>
+        `).join('')}
+        <div class="stars" id="stars">
+          <span class="star" id="s0">⭐</span>
+          <span class="star" id="s1">⭐</span>
+          <span class="star" id="s2">⭐</span>
+        </div>
+        <div class="quiz-result" id="quizResult"></div>
+      </div>
+    </div>
+  `;
+
+  // Init CodeMirror
+  const cm = CodeMirror.fromTextArea(document.getElementById('codeArea'), {
+    mode:'python', theme:cmTheme, lineNumbers:true,
+    autoCloseBrackets:true, matchBrackets:true,
+    indentUnit:4, tabSize:4, indentWithTabs:false,
+    extraKeys:{ Tab:cm=>cm.execCommand('indentMore'), 'Shift-Tab':cm=>cm.execCommand('indentLess') }
+  });
+  cm.setValue(lesson.starter);
+  cm.focus();
+  editors[currentLesson] = cm;
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// RUN / CHECK
+// ══════════════════════════════════════════════════════════════════
+async function runCode() {
+  const code = editors[currentLesson].getValue().trim();
+  const term = document.getElementById('outputTerm');
+  term.classList.add('visible');
+  if (!code) {
+    term.innerHTML = '<span class="out-label">▶ ВЫВОД:</span><span style="color:var(--accent4)">✏️ Редактор пуст — напиши код и запусти снова.</span>';
+    return;
+  }
+  term.innerHTML = '<span class="out-label">▶ ВЫВОД:</span>';
+  const {output,error,vars} = await runPython(code);
+  if (error) {
+    term.innerHTML += `<span class="out-error">⚠ ${escapeHtml(cleanErr(error))}</span>`;
+  } else {
+    output.trim().split('\n').forEach(l => {
+      term.innerHTML += `<span class="out-line">${escapeHtml(l)}</span>\n`;
+    });
+    if (!output.trim()) term.innerHTML += `<span style="color:var(--muted)">— нет вывода —</span>`;
+  }
+  renderViz(vars);
+}
+
+async function checkCode() {
+  const code = editors[currentLesson].getValue().trim();
+  const lesson = LESSONS[currentLesson];
+  const fb = document.getElementById('feedbackBox');
+  const term = document.getElementById('outputTerm');
+  term.classList.add('visible');
+  if (!code) {
+    term.innerHTML = '<span class="out-label">▶ ВЫВОД:</span><span style="color:var(--accent4)">✏️ Редактор пуст — напиши код, потом проверяй.</span>';
+    fb.className='feedback-box fail';
+    fb.innerHTML='✏️ Напиши хоть что-нибудь! Редактор пустой.';
+    return;
+  }
+  term.innerHTML = '<span class="out-label">▶ ВЫВОД:</span>';
+  const {output,error,vars} = await runPython(code);
+  if (error) {
+    term.innerHTML += `<span class="out-error">⚠ ${escapeHtml(cleanErr(error))}</span>`;
+    fb.className='feedback-box fail';
+    fb.innerHTML='❌ В коде ошибка. Смотри терминал.';
+    playSound('wrong'); return;
+  }
+  output.trim().split('\n').forEach(l => {
+    term.innerHTML += `<span class="out-line">${escapeHtml(l)}</span>\n`;
+  });
+  renderViz(vars);
+  if (lesson.check(output,code)) {
+    fb.className='feedback-box success';
+    fb.innerHTML='✅ Отлично! Задание выполнено!';
+    playSound('correct');
+    if (!completedLessons.has(currentLesson)) {
+      completedLessons.add(currentLesson); xp+=20;
+      saveState(); renderNav();
+    }
+    taskDone=true;
+    document.getElementById('nextBtn').classList.add('visible');
+    // Show challenge
+    if (!challengesDone.has(currentLesson)) {
+      document.getElementById('challengeBlock').classList.add('visible');
+    }
+  } else {
+    fb.className='feedback-box fail';
+    fb.innerHTML=`❌ ${lesson.failMsg}`;
+    playSound('wrong');
+  }
+}
+
+async function checkChallenge() {
+  const code = editors[currentLesson].getValue();
+  const lesson = LESSONS[currentLesson];
+  const fb = document.getElementById('challengeFeedback');
+  const {output,error} = await runPython(code);
+  if (error) {
+    fb.className='feedback-box fail'; fb.style.display='block';
+    fb.innerHTML=`❌ ${escapeHtml(cleanErr(error))}`; return;
+  }
+  if (lesson.challenge.check(output,code)) {
+    fb.className='feedback-box success'; fb.style.display='block';
+    fb.innerHTML=`🔥 Челлендж выполнен! +${lesson.challenge.xp} XP`;
+    playSound('complete');
+    if (!challengesDone.has(currentLesson)) {
+      challengesDone.add(currentLesson); xp+=lesson.challenge.xp;
+      saveState(); renderNav();
+    }
+  } else {
+    fb.className='feedback-box fail'; fb.style.display='block';
+    fb.innerHTML=`❌ ${lesson.challenge.failMsg}`;
+    playSound('wrong');
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════════════════════════
+function answerQuiz(idx) {
+  if (quizDone) return;
+  quizDone=true;
+  const lesson=LESSONS[currentLesson];
+  document.querySelectorAll('.quiz-option').forEach(o=>o.disabled=true);
+  const correct=lesson.quiz.correct;
+  const result=document.getElementById('quizResult');
+  if (idx===correct) {
+    document.getElementById(`qopt${idx}`).classList.add('correct');
+    result.className='quiz-result show ok';
+    result.innerHTML='✅ Правильно! '+lesson.quiz.explanation;
+    playSound('correct');
+    if (!completedLessons.has(currentLesson)) xp+=10;
+    ['s0','s1','s2'].forEach((id,i)=>setTimeout(()=>document.getElementById(id).classList.add('lit'),i*150));
+  } else {
+    document.getElementById(`qopt${idx}`).classList.add('wrong');
+    document.getElementById(`qopt${correct}`).classList.add('correct');
+    result.className='quiz-result show bad';
+    result.innerHTML='❌ Неверно. '+lesson.quiz.explanation;
+    playSound('wrong');
+    setTimeout(()=>document.getElementById('s0').classList.add('lit'),150);
+  }
+  document.getElementById('xpCount').textContent=xp;
+  saveState();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function nextLesson() {
+  if (currentLesson<LESSONS.length-1) {
+    goLesson(currentLesson+1);
+  } else {
+    showCourseComplete();
+  }
+}
+
+function drawCert(canvas) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Background
+  ctx.fillStyle = '#0a0a0f';
+  ctx.fillRect(0,0,W,H);
+
+  // Grid pattern
+  ctx.strokeStyle = 'rgba(127,255,110,0.06)';
+  ctx.lineWidth = 1;
+  for (let x=0;x<W;x+=24) { ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke(); }
+  for (let y=0;y<H;y+=24) { ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke(); }
+
+  // Border glow
+  const grad = ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#7fff6e'); grad.addColorStop(0.5,'#6eb5ff'); grad.addColorStop(1,'#ffb347');
+  ctx.strokeStyle = grad; ctx.lineWidth = 2;
+  ctx.strokeRect(10,10,W-20,H-20);
+
+  // Trophy
+  ctx.font = '40px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🏆', W/2, 64);
+
+  // Title
+  ctx.fillStyle = '#7fff6e';
+  ctx.font = 'bold 22px "Courier New", monospace';
+  ctx.fillText('СЕРТИФИКАТ', W/2, 100);
+
+  ctx.fillStyle = '#e8e8f0';
+  ctx.font = '13px "Courier New", monospace';
+  ctx.fillText('Подтверждаю, что ты прошёл курс', W/2, 125);
+
+  ctx.fillStyle = '#6eb5ff';
+  ctx.font = 'bold 18px "Courier New", monospace';
+  ctx.fillText('PyLearn: Основы Python (8 уроков)', W/2, 152);
+
+  // XP bar
+  const barX=80, barY=175, barW=W-160, barH=14;
+  ctx.fillStyle='rgba(127,255,110,0.15)';
+  ctx.beginPath(); ctx.roundRect(barX,barY,barW,barH,7); ctx.fill();
+  const fillGrad = ctx.createLinearGradient(barX,0,barX+barW,0);
+  fillGrad.addColorStop(0,'#7fff6e'); fillGrad.addColorStop(1,'#6eb5ff');
+  ctx.fillStyle = fillGrad;
+  ctx.beginPath(); ctx.roundRect(barX,barY,barW,barH,7); ctx.fill();
+
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 10px "Courier New", monospace';
+  ctx.fillText(`⚡ ${xp} XP`, W/2, barY+10);
+
+  // Stats row
+  ctx.fillStyle = '#555570';
+  ctx.font = '11px "Courier New", monospace';
+  ctx.fillText(`${completedLessons.size}/${LESSONS.length} уроков  •  ${challengesDone.size}/${LESSONS.length} челленджей`, W/2, 210);
+
+  // Date
+  const d = new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  ctx.fillStyle = '#444460';
+  ctx.font = '10px "Courier New", monospace';
+  ctx.fillText(d, W/2, 235);
+
+  // Signature line
+  ctx.strokeStyle = '#1e1e2e'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(W/2-80,255); ctx.lineTo(W/2+80,255); ctx.stroke();
+  ctx.fillStyle='#333350'; ctx.font='9px monospace';
+  ctx.fillText('pylearn.app', W/2, 267);
+}
+
+function showCourseComplete() {
+  playSound('complete');
+  document.getElementById('finalXp').textContent = xp;
+  document.getElementById('courseComplete').classList.add('visible');
+  // Draw certificate
+  setTimeout(()=>drawCert(document.getElementById('certCanvas')), 100);
+  // Confetti!
+  const end = Date.now() + 4000;
+  (function fire() {
+    confetti({ particleCount:6, angle:60, spread:55, origin:{x:0}, colors:['#7fff6e','#6eb5ff','#ffb347','#ff6b6b'] });
+    confetti({ particleCount:6, angle:120, spread:55, origin:{x:1}, colors:['#7fff6e','#6eb5ff','#ffb347','#ff6b6b'] });
+    if (Date.now()<end) requestAnimationFrame(fire);
+  })();
+}
+
+function downloadCert() {
+  const canvas = document.getElementById('certCanvas');
+  const a = document.createElement('a');
+  a.download = `PyLearn_Certificate_${xp}XP.png`;
+  a.href = canvas.toDataURL('image/png');
+  a.click();
+}
+
+async function shareCert() {
+  const canvas = document.getElementById('certCanvas');
+  const text = `🏆 Я прошёл курс PyLearn "Основы Python" и набрал ⚡${xp} XP! Учи Python вместе со мной 🐍`;
+  if (navigator.share) {
+    try {
+      canvas.toBlob(async blob => {
+        const file = new File([blob], 'certificate.png', {type:'image/png'});
+        await navigator.share({ title:'PyLearn Сертификат', text, files:[file] });
+      });
+    } catch(e) { copyToClipboard(text); }
+  } else {
+    copyToClipboard(text);
+  }
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(()=>{
+    alert('📋 Текст скопирован в буфер обмена!\n\n'+text);
+  }).catch(()=>{
+    prompt('Скопируй текст:', text);
+  });
+}
+
+function closeCourseComplete() {
+  document.getElementById('courseComplete').classList.remove('visible');
+  goLesson(0);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════════
+function toggleHint() {
+  document.getElementById('taskHint').classList.toggle('visible');
+}
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+// Maps raw Skulpt/Python errors to friendly Russian explanations
+const ERROR_HINTS = [
+  [/SyntaxError.*invalid syntax/i,        "SyntaxError: скорее всего забыл двоеточие : после if/for/def, или лишняя скобка."],
+  [/SyntaxError/i,                         "SyntaxError: ошибка в синтаксисе — проверь скобки, кавычки и отступы."],
+  [/IndentationError/i,                    "IndentationError: неправильный отступ. Внутри if/for нужно ровно 4 пробела."],
+  [/NameError.*not defined/i,              "NameError: используешь переменную, которую не создавал. Проверь правописание имени."],
+  [/TypeError.*unsupported operand.*str.*int/i, "TypeError: нельзя складывать текст и число напрямую. Используй str(число) для перевода."],
+  [/TypeError.*can only concatenate str/i, "TypeError: можно соединять только строки со строками. Оберни число в str()."],
+  [/TypeError/i,                           "TypeError: неподходящий тип данных. Проверь что складываешь числа с числами, строки со строками."],
+  [/ZeroDivisionError/i,                   "ZeroDivisionError: делишь на ноль — это математически невозможно!"],
+  [/IndexError/i,                          "IndexError: обращаешься к элементу, которого нет в списке."],
+  [/ValueError/i,                          "ValueError: передаёшь неподходящее значение функции, например int('abc')."],
+  [/AttributeError/i,                      "AttributeError: у этого объекта нет такого метода или свойства."],
+  [/RecursionError/i,                      "RecursionError: функция вызывает сама себя бесконечно — добавь условие выхода."],
+  [/execLimit/i,                           "⏱ Бесконечный цикл? Программа работала слишком долго и была остановлена."],
+];
+
+function cleanErr(raw) {
+  const clean = String(raw)
+    .replace(/skulpt:/gi,'')
+    .replace(/\s+on line \d+/,'')
+    .trim();
+
+  for (const [pattern, hint] of ERROR_HINTS) {
+    if (pattern.test(raw)) return hint;
+  }
+  // Fallback: strip Skulpt internals and show first meaningful line
+  const firstLine = clean.split('\n').find(l=>l.trim()&&!/^\s*at /.test(l)) || clean;
+  return firstLine.length > 120 ? firstLine.slice(0,120)+'…' : firstLine;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════
+loadState();
+renderNav();
+renderLesson();
+</script>
+</body>
+</html>
